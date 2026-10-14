@@ -149,46 +149,29 @@
   "mounts": [
     {
       "destination": "/proc",
-      "type": "proc",
-      "source": "proc",
+      "type": "bind",
+      "source": "/proc",
       "options": [
-        "nosuid",
-        "noexec",
-        "nodev"
+        "rbind",
+        "rslave"
       ]
     },
     {
       "destination": "/dev",
-      "type": "devtmpfs",
-      "source": "devtmpfs",
+      "type": "bind",
+      "source": "/dev",
       "options": [
-        "size=8192k",
-        "nr_inodes=498344",
-        "mode=755",
-        "inode64"
-      ]
-    },
-    {
-      "destination": "/dev/pts",
-      "type": "devpts",
-      "source": "devpts",
-      "options": [
-        "nosuid",
-        "noexec",
-        "newinstance",
-        "ptmxmode=0666",
-        "mode=0620",
-        "gid=5"
+        "rbind",
+        "rslave"
       ]
     },
     {
       "destination": "/sys",
-      "type": "sysfs",
-      "source": "sysfs",
+      "type": "bind",
+      "source": "/sys",
       "options": [
-        "nosuid",
-        "noexec",
-        "nodev"
+        "rbind",
+        "rslave"
       ]
     },
     {
@@ -203,38 +186,6 @@
         "nr_inodes=100544",
         "mode=700",
         "inode64"
-      ]
-    },
-    {
-      "destination": "/sys/fs/cgroup",
-      "type": "cgroup",
-      "source": "cgroup",
-      "options": [
-        "nosuid",
-        "noexec",
-        "nodev"
-      ]
-    },
-    {
-      "destination": "/dev/mqueue",
-      "type": "mqueue",
-      "source": "mqueue",
-      "options": [
-        "nosuid",
-        "noexec",
-        "nodev"
-      ]
-    },
-    {
-      "destination": "/dev/shm",
-      "type": "tmpfs",
-      "source": "shm",
-      "options": [
-        "nosuid",
-        "noexec",
-        "nodev",
-        "mode=1777",
-        "size=67108864"
       ]
     },
     {
