@@ -1,6 +1,9 @@
 {
   "ociVersion": "1.1.0-rc.2",
   "process": {
+    "env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
     "terminal": false,
     "user": {
       "uid": 0,
