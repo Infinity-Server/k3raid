@@ -4,10 +4,10 @@
 rpcbind
 
 # run k3s
-K3S=/root/k3s bash /root/kof
+K3S=/boot/k3raid/k3s bash /boot/k3raid/kof
 
 # kill rpcbind
 pkill -9 rpcbind
 
 # cleanup
-/root/k3kill
+/boot/k3raid/k3kill

@@ -144,9 +144,40 @@
     "oomScoreAdj": 0
   },
   "root": {
-    "path": "rootfs"
+    "path": "rootfs",
+    "readonly": true
   },
   "mounts": [
+    {
+      "destination": "/boot",
+      "type": "bind",
+      "source": "/boot",
+      "options": [
+        "bind",
+        "ro",
+        "rprivate"
+      ]
+    },
+    {
+      "destination": "/root",
+      "type": "tmpfs",
+      "source": "tmpfs",
+      "options": [
+        "nosuid",
+        "nodev",
+        "mode=0700"
+      ]
+    },
+    {
+      "destination": "/tmp",
+      "type": "tmpfs",
+      "source": "tmpfs",
+      "options": [
+        "nosuid",
+        "nodev",
+        "mode=1777"
+      ]
+    },
     {
       "destination": "/proc",
       "type": "bind",
@@ -239,7 +270,7 @@
       "source": "/mnt",
       "options": [
         "rbind",
-        "rprivate"
+        "rslave"
       ]
     },
     {

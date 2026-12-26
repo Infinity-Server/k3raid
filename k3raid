@@ -6,26 +6,19 @@ BASE_PATH="/boot/k3raid"
 ROOT_PATH="$ROOT_BASE/rootfs"
 DATA_PATH="/mnt/data/system/k3raid"
 
-K3S_FILE_HOME="/root"
-K3S_FILE_NAME=(k3s kof k3init k3kill)
+K3S_FILE_HOME="$BASE_PATH"
 K3S_DATA_PATH=(/etc/rancher /var/lib/rancher/k3s /var/lib/kubelet /var/lib/cni /var/log)
 
 UNRAID_RC="/etc/rc.d"
 UNRAID_PATH="/usr/local/emhttp/plugins/k3raid/event"
 
 prepare_rootfs_mount() {
-  # mount old rootfs
-  mkdir -p /tmp/rootfs
-  mount -o bind / /tmp/rootfs
-  # mount new rootfs bundle
-  mkdir -p $ROOT_BASE
-  mount -t tmpfs tmpfs $ROOT_BASE
-  # make new rootfs bundle
-  mkdir -p $ROOT_PATH
-  rsync -a /tmp/rootfs/ $ROOT_PATH --exclude={"var/local","tmp/rootfs"}
-  # cleanup
-  umount /tmp/rootfs
-  rm -rf /tmp/rootfs
+  # Only the bundle lives in tmpfs. Never clone nested array mounts.
+  mkdir -p "$ROOT_BASE" || return 1
+  mountpoint -q "$ROOT_BASE" || mount -t tmpfs -o mode=0700 tmpfs "$ROOT_BASE" || return 1
+  mkdir -p "$ROOT_PATH" || return 1
+  mountpoint -q "$ROOT_PATH" || mount --bind / "$ROOT_PATH" || return 1
+  [[ / -ef "$ROOT_PATH" ]]
 }
 
 prepare_unraid_event() {
@@ -43,6 +36,7 @@ prepare_unraid_service() {
 }
 
 start_k3s() {
+  mountpoint -q "$ROOT_PATH" && [[ / -ef "$ROOT_PATH" ]] || return 1
   # k3s data paths
   mkdir -p $DATA_PATH
   for kdp in "${K3S_DATA_PATH[@]}";
@@ -55,13 +49,6 @@ start_k3s() {
     sed "s|\$DATA_PATH|$DATA_PATH|g" |\
     sed "s|\$K3S_FILE_HOME|$K3S_FILE_HOME|g" |\
     cat - > $ROOT_BASE/config.json
-  # copy binarys
-  mkdir -p ${ROOT_PATH}${K3S_FILE_HOME}
-  for file in "${K3S_FILE_NAME[@]}";
-  do
-    cp -rf $BASE_PATH/$file ${ROOT_PATH}${K3S_FILE_HOME}/${file}
-    chmod 755 ${ROOT_PATH}${K3S_FILE_HOME}/${file}
-  done
   # run
   exec runc --root $RUNC_PATH run --no-pivot --bundle $ROOT_BASE k3raid
 }
@@ -119,7 +106,7 @@ k3s_inside_jail() {
 }
 
 init() {
-  prepare_rootfs_mount
+  prepare_rootfs_mount || return 1
   prepare_unraid_event
   prepare_unraid_service
 }
